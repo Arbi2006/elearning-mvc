@@ -20,6 +20,9 @@ if (!isset($_GET['url'])) {
 }
 
 Security::startSession();
+header('X-Frame-Options: SAMEORIGIN');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
 Security::guardCsrf();   // semua POST wajib membawa token
 
 new App();

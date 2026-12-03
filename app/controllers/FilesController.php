@@ -11,7 +11,8 @@ class FilesController extends Controller
         $courses = new Course();
         $course = $courses->findActive((int) $m['course_id']) ?: abort(404);
         if (!$courses->canAccess(Middleware::user(), $course)) abort(403);
-
+        
+        (new ActivityLog())->record(Middleware::user()['id'], 'DOWNLOAD', 'Materi #' . $m['id']);
         $this->send(Upload::path('materials', $m['stored_name']), $m['mime'], $m['original_name']);
     }
 
