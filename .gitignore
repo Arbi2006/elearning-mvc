@@ -1,0 +1,5 @@
+.env
+/storage/uploads/materials/*
+!/storage/uploads/materials/.gitkeep
+/storage/uploads/submissions/*
+!/storage/uploads/submissions/.gitkeep
