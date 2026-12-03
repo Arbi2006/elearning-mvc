@@ -38,6 +38,15 @@ class Security
     public static function guardCsrf(): void
     {
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') return;
+
+        // Unggahan melebihi post_max_size: PHP mengosongkan $_POST dan $_FILES.
+        if (empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+            $_SESSION['flash'] = ['type' => 'danger', 'message' => 'Ukuran unggahan melebihi batas server.'];
+            $ref = $_SERVER['HTTP_REFERER'] ?? '';
+            header('Location: ' . (str_starts_with($ref, BASEURL) ? $ref : BASEURL . '/'));
+            exit;
+        }
+
         $sent = $_POST['_csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
         if (!is_string($sent) || !hash_equals(self::token(), $sent)) abort(419);
     }

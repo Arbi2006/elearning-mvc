@@ -61,3 +61,11 @@ function view_shared_data(): array {
         'navItems' => $nav,
     ];
 }
+
+function format_size($bytes): string
+{
+    $b = (int) $bytes;
+    if ($b >= 1048576) return number_format($b / 1048576, 1, ',', '.') . ' MB';
+    if ($b >= 1024)    return number_format($b / 1024, 0, ',', '.') . ' KB';
+    return $b . ' B';
+}

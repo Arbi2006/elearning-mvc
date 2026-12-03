@@ -51,10 +51,85 @@
     <?php endforeach; ?>
     </tbody>
   </table>
-<?php elseif ($tab === 'tugas'): ?>
-  <p class="text-muted mb-0">Daftar tugas akan dibuat di Hari 4.</p>
+
+<?php elseif ($tab === 'tugas'): $isStudent = $user['role'] === 'student'; ?>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Tugas</h5>
+    <?php if ($canManage): ?>
+      <a class="btn btn-success btn-sm" href="<?= BASEURL ?>/assignments/create/<?= e($course['id']) ?>">Buat Tugas</a>
+    <?php endif; ?>
+  </div>
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead class="table-light"><tr>
+      <th>Tugas</th><th>Tenggat</th><th><?= $isStudent ? 'Status' : 'Terkumpul' ?></th><th></th>
+    </tr></thead>
+    <tbody>
+    <?php if (empty($assignments)): ?>
+      <tr><td colspan="4" class="text-center text-muted py-4">Belum ada tugas.</td></tr>
+    <?php endif; ?>
+    <?php foreach ($assignments as $t): $overdue = time() > strtotime($t['due_at']); ?>
+      <tr>
+        <td><strong><?= e($t['title']) ?></strong></td>
+        <td><?= e(tgl($t['due_at'])) ?>
+            <?php if ($overdue): ?><span class="badge bg-secondary">Lewat</span><?php endif; ?></td>
+        <td>
+          <?php if ($isStudent): ?>
+            <?php if ($t['score'] !== null): ?>
+              <span class="badge bg-success">Nilai: <?= e(rtrim(rtrim(number_format((float) $t['score'], 2, ',', ''), '0'), ',')) ?></span>
+            <?php elseif ($t['submission_id']): ?>
+              <span class="badge bg-info text-dark">Dikumpulkan</span>
+            <?php else: ?>
+              <span class="badge bg-warning text-dark">Belum</span>
+            <?php endif; ?>
+          <?php else: ?>
+            <?= e($t['submitted_count']) ?> mahasiswa
+          <?php endif; ?>
+        </td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-success" href="<?= BASEURL ?>/assignments/show/<?= e($t['id']) ?>">Buka</a>
+          <?php if ($canManage): ?>
+            <a class="btn btn-sm btn-outline-secondary" href="<?= BASEURL ?>/submissions/index/<?= e($t['id']) ?>">Pengumpulan</a>
+          <?php endif; ?>
+        </td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table></div>
+
 <?php else: ?>
-  <p class="text-muted mb-0">Daftar materi akan dibuat di Hari 3.</p>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Materi Kuliah</h5>
+    <?php if ($canManage): ?>
+      <a class="btn btn-success btn-sm" href="<?= BASEURL ?>/materials/create/<?= e($course['id']) ?>">Unggah Materi</a>
+    <?php endif; ?>
+  </div>
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th>Judul</th><th>Berkas</th><th>Ukuran</th><th>Diunggah</th><th></th></tr></thead>
+    <tbody>
+    <?php if (empty($materials)): ?>
+      <tr><td colspan="5" class="text-center text-muted py-4">Belum ada materi.</td></tr>
+    <?php endif; ?>
+    <?php foreach ($materials as $m): ?>
+      <tr>
+        <td><strong><?= e($m['title']) ?></strong>
+            <?php if ($m['description']): ?><div class="text-muted small"><?= e($m['description']) ?></div><?php endif; ?></td>
+        <td><span class="badge bg-secondary"><?= e(strtoupper(pathinfo($m['stored_name'], PATHINFO_EXTENSION))) ?></span>
+            <div class="text-muted small"><?= e($m['original_name']) ?></div></td>
+        <td><?= e(format_size($m['size'])) ?></td>
+        <td><?= e(tgl($m['created_at'], 'd/m/Y')) ?></td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-success" href="<?= BASEURL ?>/files/material/<?= e($m['id']) ?>">Unduh</a>
+          <?php if ($canManage): ?>
+          <form method="post" action="<?= BASEURL ?>/materials/delete/<?= e($m['id']) ?>" class="d-inline"
+                onsubmit="return confirm('Hapus materi ini?')">
+            <?= csrf_field() ?><button class="btn btn-sm btn-outline-danger">Hapus</button>
+          </form>
+          <?php endif; ?>
+        </td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table></div>
 <?php endif; ?>
 </div></div>
 <?php require ROOT_PATH . '/app/views/layouts/footer.php'; ?>

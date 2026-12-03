@@ -32,14 +32,18 @@ class CoursesController extends Controller
         }
 
         $this->view('courses/show', [
-            'title'     => $course['name'],
-            'course'    => $course,
-            'canManage' => $canManage,
-            'tab'       => $tab,
-            'students'  => $canManage ? (new Enrollment())->students((int) $course['id']) : [],
+            'title'       => $course['name'],
+            'course'      => $course,
+            'canManage'   => $canManage,
+            'tab'         => $tab,
+            'students'    => $canManage ? (new Enrollment())->students((int) $course['id']) : [],
+            'materials'   => $tab === 'materi' ? (new Material())->listForCourse((int) $course['id']) : [],
+            'assignments' => $tab === 'tugas'
+                ? (new Assignment())->listForCourse((int) $course['id'], $user['role'] === 'student' ? (int) $user['id'] : 0)
+                : [],
         ]);
     }
-
+       
     public function create(): void
     {
         $this->authorize('courses.create');
